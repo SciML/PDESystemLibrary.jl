@@ -30,10 +30,12 @@ end
     msol = PDESystemLibrary.solve(prob, PDESystemLibrary.TRBDF2(), saveat = 0.01)
     @test msol.t[end] == 11.5
 
-    # `system.analytic_func` lists u then v, matching the third index of the solver state.
+    analytic = Dict(string(k) => f for (k, f) in system.analytic_func)
+    # The third index of the solver state is 1 for u and 2 for v.
     # The spatial wrap maps the last grid node onto the first, so compare on [0, 1).
     nodes = 1:(length(xyd) - 1)
-    for (k, (_, f)) in enumerate(system.analytic_func)
+    for (name, k) in (("u(x, y, t)", 1), ("v(x, y, t)", 2))
+        f = analytic[name]
         on_grid(t) = [f(nothing, x, y, t) for x in xyd[nodes], y in xyd[nodes]]
         @test on_grid(0.0) ≈ prob.u0[nodes, nodes, k]
         @test on_grid(11.5) ≈ msol.u[end][nodes, nodes, k] rtol = 1.0e-6
