@@ -146,10 +146,10 @@ function brusselator_2d()
     u_itp = interpolate(nodes, u_ref, Gridded(Linear()))
     v_itp = interpolate(nodes, v_ref, Gridded(Linear()))
 
-    # periodic extrapolation
+    # periodic in space only: wrapping in time would return the initial state at t_max
 
-    u_extp = extrapolate(u_itp, Periodic())
-    v_extp = extrapolate(v_itp, Periodic())
+    u_extp = extrapolate(u_itp, (Periodic(), Periodic(), Throw()))
+    v_extp = extrapolate(v_itp, (Periodic(), Periodic(), Throw()))
 
     u_func = (ps, x, y, t) -> u_extp(x, y, t)
     v_func = (ps, x, y, t) -> v_extp(x, y, t)
