@@ -14,8 +14,13 @@ function check_heat_solution(system, t_end)
     D_value = last(only(getfield(system, :ps)))
     @test D_value == 1.0
     callback = only(values(system.analytic_func))
-    for time in (0.0, t_end), xi in (0.0, 0.25, 0.5, 0.75, 1.0)
-        @test callback([D_value], time, xi) ≈ exp(-4pi^2 * time) * sinpi(2 * xi) atol = 1.0e-12
+    for time in (0.0, t_end)
+        for xi in (0.25, 0.75)
+            @test callback([D_value], time, xi) ≈ exp(-4pi^2 * time) * sinpi(2 * xi) rtol = 1.0e-12
+        end
+        for node in (0.0, 0.5, 1.0)
+            @test callback([D_value], time, node) ≈ 0 atol = 1.0e-12
+        end
     end
     return callback, D_value
 end
@@ -31,7 +36,6 @@ end
     @test system.name == :heat_1d1_short
     callback, D_value = check_heat_solution(system, 0.05)
     @test maximum(abs, [callback([D_value], 0.05, xi) for xi in range(0, 1, length = 101)]) > 1.0e-3
-    @test callback([D_value], 0.05, 0.25) ≈ exp(-4pi^2 * 0.05) atol = 1.0e-12
 
     D, _ = only(getfield(system, :ps))
     t, x = getfield(system, :ivs)
