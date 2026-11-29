@@ -1,3 +1,5 @@
+using CommonSolve: solve
+using OrdinaryDiffEqSDIRK: TRBDF2
 using PDESystemLibrary
 using Test
 
@@ -27,7 +29,7 @@ end
 @testset "brusselator_2d reference time domain" begin
     system = PDESystemLibrary.brusselator_2d()
     prob, xyd = PDESystemLibrary.brusselator_2d_reference_problem()
-    msol = PDESystemLibrary.solve(prob, PDESystemLibrary.TRBDF2(), saveat = 0.01)
+    msol = solve(prob, TRBDF2(); saveat = 0.01)
     @test msol.t[end] == 11.5
 
     analytic = Dict(string(k) => f for (k, f) in system.analytic_func)
