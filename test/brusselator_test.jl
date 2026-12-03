@@ -1,3 +1,5 @@
+using CommonSolve: solve
+using OrdinaryDiffEqSDIRK: TRBDF2
 using PDESystemLibrary
 using Test
 
@@ -8,19 +10,43 @@ using Test
     analytic = Dict(string(k) => f for (k, f) in system.analytic_func)
     points = [
         (0.25, 0.5, 1.0), (0.5, 0.5, 2.5), (0.3, 0.6, 5.0),
-        (0.7, 0.2, 8.0), (0.9, 0.9, 11.5), (0.123, 0.456, 3.21),
+        (0.7, 0.2, 8.0), (0.123, 0.456, 3.21),
     ]
     v_expected = [
         2.8811755674441066, 4.108333882232245, 3.018906839197202,
-        3.433758319348464, 0.729693635997792, 4.573621047551331,
+        3.433758319348464, 4.573621047551331,
     ]
     u_expected = [
         0.5857110711273517, 0.40724025900033406, 2.635224785941256,
-        0.42123036060154495, 0.5945651848870898, 0.4518910002856509,
+        0.42123036060154495, 0.4518910002856509,
     ]
     for (i, point) in enumerate(points)
         @test analytic["u(x, y, t)"](nothing, point...) ≈ u_expected[i] rtol = 1.0e-6
         @test analytic["v(x, y, t)"](nothing, point...) ≈ v_expected[i] rtol = 1.0e-6
+    end
+end
+
+@testset "brusselator_2d reference time domain" begin
+    system = PDESystemLibrary.brusselator_2d()
+    prob, xyd = PDESystemLibrary.brusselator_2d_reference_problem()
+    msol = solve(prob, TRBDF2(); saveat = 0.01)
+    @test msol.t[end] == 11.5
+
+    analytic = Dict(string(k) => f for (k, f) in system.analytic_func)
+    # The third index of the solver state is 1 for u and 2 for v.
+    # The spatial wrap maps the last grid node onto the first, so compare on [0, 1).
+    nodes = 1:(length(xyd) - 1)
+    for (name, k) in (("u(x, y, t)", 1), ("v(x, y, t)", 2))
+        f = analytic[name]
+        on_grid(t) = [f(nothing, x, y, t) for x in xyd[nodes], y in xyd[nodes]]
+        @test on_grid(0.0) ≈ prob.u0[nodes, nodes, k]
+        @test on_grid(11.5) ≈ msol.u[end][nodes, nodes, k] rtol = 1.0e-6
+        @test f(nothing, 0.9, 0.9, 11.5) ≈ f(nothing, 0.9, 0.9, 11.5 - 1.0e-8) rtol = 1.0e-6
+
+        # Periodic in space, but there is no reference solution outside the time domain.
+        @test f(nothing, 1.25, -0.5, 1.0) ≈ f(nothing, 0.25, 0.5, 1.0)
+        @test_throws BoundsError f(nothing, 0.9, 0.9, -1.0e-8)
+        @test_throws BoundsError f(nothing, 0.9, 0.9, 11.5 + 1.0e-8)
     end
 end
 
