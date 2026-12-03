@@ -9,6 +9,12 @@ using Test
     @test analytic([], 0.0, 0.5) == 0.5
 end
 
+@testset "Heat analytic solution uses diffusivity" begin
+    heat = PDESystemLibrary.heat_1d1()
+    analytic = only(values(heat.analytic_func))
+    @test analytic([2.0], 0.01, 0.25) ≈ exp(-4pi^2 * 2.0 * 0.01)
+end
+
 @testset "analytic_func does not throw for any system" begin
     systems = PDESystemLibrary.all_systems
     @test length(systems) > 400

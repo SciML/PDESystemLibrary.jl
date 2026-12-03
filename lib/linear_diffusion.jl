@@ -34,8 +34,8 @@ function heat_1d1()
     tags = ["1D", "Dirichlet", "Linear", "Diffusion", "Heat"]
 
     @named heat_1d1 = PDESystem(
-        eqs, bcs, domains, [t, x], [u(t, x)], [D => 1.0],
-        analytic = analytic, analytic_func = analytic_funcs(analytic, [D => 1.0]), metadata = tags, eval_module = @__MODULE__
+        eqs, bcs, domains, [t, x], [u(t, x)], [D];
+        initial_conditions = Dict(D => 1.0), analytic = analytic, metadata = tags, eval_module = @__MODULE__
     )
 
     return heat_1d1
