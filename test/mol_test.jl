@@ -7,9 +7,11 @@ using DomainSets: supremum, infimum
 
 N = 100
 
-# `:adv3` is pure dispersive, so its central-difference discretization has a
-# near-imaginary spectrum that needs TRBDF2's implicit stability.
-# `:advdiff3` needs a Rosenbrock method for the same reason despite its diffusion.
+# MethodOfLines discretizes `Dxxx` in `:adv3` and `:advdiff3` with a one-sided stencil
+# that makes the semidiscrete system itself unstable (max Re λ > 7000 at N = 100).
+# These solvers reach `Success` at default tolerances only because their large implicit
+# steps damp the growing modes; at 1e-8 tolerances the solves blow up. So `Success`
+# here does not show that the solution is accurate (see issue #53).
 const EXAMPLE_ALGORITHMS = Dict(:adv3 => TRBDF2(), :advdiff3 => Rodas5P())
 
 for ex in PSL.all_systems
