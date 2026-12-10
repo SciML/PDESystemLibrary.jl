@@ -12,21 +12,18 @@ RuntimeGeneratedFunctions.init(@__MODULE__)
 
 all_systems = []
 
-# A concrete wrapper type, so every system's `analytic_func` has the same type and `PDESystem` is
-# compiled once instead of once per generated function.
-struct AnalyticFunction
-    f::Function
-end
-(a::AnalyticFunction)(p, args...) = a.f(p..., args...)
-
 # ModelingToolkitBase < 1.78.1 splices `Pair` parameters into a destructuring assignment when it
 # builds `analytic_func` from `analytic`, so for such systems build the functions here.
+# The result is a `Dict{Any, Any}` so that `PDESystem` is compiled once instead of once per generated
+# function; the stored callbacks keep their concrete types.
 function analytic_funcs(analytic, ps)
-    return map(analytic) do eq
+    funcs = Dict{Any, Any}()
+    for eq in analytic
         ex = build_function(eq.rhs, first.(ps)..., arguments(unwrap(eq.lhs))...; expression = Val{true})
         f = RuntimeGeneratedFunctions.RuntimeGeneratedFunction(@__MODULE__, @__MODULE__, ex)
-        eq.lhs => AnalyticFunction(f)
+        funcs[eq.lhs] = (p, args...) -> f(p..., args...)
     end
+    return funcs
 end
 
 include("../lib/burgers.jl")
