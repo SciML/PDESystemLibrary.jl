@@ -18,7 +18,7 @@ using Test
         for xv in 0.05:0.1:0.95
             @test u(p, 0.0, xv) ≈ ic(xv) atol = 1.0e-12
         end
-        for tv in (0.2, 0.7, 1.3)
+        for tv in (1.0e-16, 0.2, 0.7, 1.3)  # 1e-16: x + v t rounds to 1.0
             @test u(p, tv, 1.0) ≈ bc(tv) atol = 1.0e-12
         end
 

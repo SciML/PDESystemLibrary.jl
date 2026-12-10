@@ -352,7 +352,7 @@ function linear_convection_dirichlet4(f, h, ps, name = :linear_convection)
     ]
 
     # Analytic solution
-    u_exact = [u(t, x) ~ ifelse(x + v * t <= 1, f(x + v * t), h(t - (1 - x) / v))]
+    u_exact = [u(t, x) ~ ifelse(v * t <= 1 - x, f(x + v * t), h(t - (1 - x) / v))]
 
     tags = ["1D", "Dirichlet", "Linear", "Advection"]
 
