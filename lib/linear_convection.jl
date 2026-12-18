@@ -12,7 +12,7 @@ It can take any initial condition profile, as long as it is periodic.
 \\frac{\\partial u}{\\partial t} + c \\frac{\\partial u}{\\partial x} = 0
 ```
 """
-function linear_convection(f, ps, name = :linear_convection)
+function linear_convection(@nospecialize(f), ps, name = :linear_convection)
     @variables u(..)
     @parameters t x v
     Dt = Differential(t)
@@ -89,7 +89,7 @@ It can take any initial condition profile, as long as it is windowed over the do
 ```
 
 """
-function linear_convection_dirichlet1(f, ps, name = :linear_convection)
+function linear_convection_dirichlet1(@nospecialize(f), ps, name = :linear_convection)
     @variables u(..)
     @parameters t x v
     Dt = Differential(t)
@@ -169,7 +169,7 @@ It can take any initial condition profile, as long as it is windowed over the do
 ```
 
 """
-function linear_convection_dirichlet2(f, ps, name = :linear_convection)
+function linear_convection_dirichlet2(@nospecialize(f), ps, name = :linear_convection)
     @variables u(..)
     @parameters t x v
     Dt = Differential(t)
@@ -252,7 +252,7 @@ It can take any initial condition profile, as long as it is windowed over the do
 ```
 
 """
-function linear_convection_dirichlet3(f, h, ps, name = :linear_convection)
+function linear_convection_dirichlet3(@nospecialize(f), @nospecialize(h), ps, name = :linear_convection)
     @variables u(..)
     @parameters t x v
     Dt = Differential(t)
@@ -332,7 +332,7 @@ It can take any initial condition profile, as long as it is windowed over the do
 ```
 
 """
-function linear_convection_dirichlet4(f, h, ps, name = :linear_convection)
+function linear_convection_dirichlet4(@nospecialize(f), @nospecialize(h), ps, name = :linear_convection)
     @variables u(..)
     @parameters t x v
     Dt = Differential(t)
