@@ -8,6 +8,7 @@ os = ["ubuntu-latest"]
 arch = "x86"
 
 [NeuralPDE]
+in_all = false
 versions = ["lts", "1"]
 
 [QA]
