@@ -3,7 +3,7 @@ using CommonSolve: solve
 using Interpolations: Gridded, Linear, Periodic, extrapolate, interpolate
 using IntervalSets: (..), Interval
 using ModelingToolkitBase: @named, @parameters, PDESystem
-using OrdinaryDiffEqSDIRK: TRBDF2
+using OrdinaryDiffEqSDIRK: KenCarp4
 import RuntimeGeneratedFunctions
 using SciMLBase: ODEProblem
 using Symbolics: @variables, Differential, arguments, build_function, unwrap

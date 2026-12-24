@@ -128,7 +128,8 @@ function brusselator_2d()
     prob, xyd_brusselator = brusselator_2d_reference_problem()
     N = length(xyd_brusselator)
 
-    msol = solve(prob, TRBDF2(), saveat = 0.01) # 2.771 s (5452 allocations: 65.73 MiB)
+    # Tight enough that the values do not depend on the solver's internal choices.
+    msol = solve(prob, KenCarp4(), reltol = 1.0e-9, abstol = 1.0e-11, saveat = 0.01)
 
     # Create Interpolation for reference solution
     u_ref = zeros(N, N, length(msol.t))
