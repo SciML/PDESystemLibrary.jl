@@ -32,8 +32,6 @@ function inviscid_burgers_monotonic()
         x ∈ Interval(x_min, x_max),
     ]
 
-    dx = 0.05
-
     tags = ["1D", "Monotonic", "Inviscid", "Burgers", "Advection", "Dirichlet"]
 
     @named inviscid_burgers_monotonic = PDESystem(
