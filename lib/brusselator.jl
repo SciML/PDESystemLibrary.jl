@@ -87,8 +87,6 @@ function brusselator_2d()
     @parameters x y t
     @variables u(..) v(..)
     Dt = Differential(t)
-    Dx = Differential(x)
-    Dy = Differential(y)
     Dxx = Differential(x)^2
     Dyy = Differential(y)^2
 
