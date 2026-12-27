@@ -5,7 +5,8 @@ using IntervalSets: Interval
 using ModelingToolkitBase: @named, @parameters, PDESystem
 using OrdinaryDiffEqSDIRK: KenCarp4
 import RuntimeGeneratedFunctions
-using SciMLBase: ODEProblem
+using SciMLBase: ODEFunction, ODEProblem
+using SparseArrays: sparse
 using Symbolics: @variables, Differential, arguments, build_function, unwrap
 
 RuntimeGeneratedFunctions.init(@__MODULE__)
