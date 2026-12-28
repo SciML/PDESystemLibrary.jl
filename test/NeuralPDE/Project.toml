@@ -1,0 +1,19 @@
+[deps]
+Lux = "b2108857-7c20-44ae-9111-449ecde12c47"
+NeuralPDE = "315f7962-48a3-4962-8226-d0f33b1235f0"
+OptimizationOptimJL = "36348300-93cb-4f02-beb5-3c3902f8871e"
+PDESystemLibrary = "d14f9848-fe58-4297-bd22-c1aba6f3000d"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+SafeTestsets = "1bc83da4-3b8d-516f-aca4-4fe02f6d838f"
+SciMLBase = "0bca4576-84f4-4d90-8ffe-ffa030f20462"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[compat]
+Lux = "1"
+NeuralPDE = "7.5"
+OptimizationOptimJL = "0.4.13"
+Random = "1"
+SafeTestsets = "0.1"
+SciMLBase = "3.1"
+Test = "1"
+julia = "1.10"
