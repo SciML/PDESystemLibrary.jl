@@ -32,6 +32,47 @@ function brusselator_2d_reference_problem()
     end
     p = (3.4, 1.0, 10.0, step(xyd_brusselator))
 
+    indices = LinearIndices((N, N))
+    stencil = map(CartesianIndices((N, N))) do I
+        i, j = Tuple(I)
+        return (
+            indices[limit(i - 1, N), j], indices[limit(i + 1, N), j],
+            indices[i, limit(j - 1, N)], indices[i, limit(j + 1, N)],
+        )
+    end
+    npoints = length(stencil)
+    rows, cols = Int[], Int[]
+    for (i, neighbors) in enumerate(stencil)
+        for offset in (0, npoints)
+            row = i + offset
+            for col in (i, neighbors...)
+                push!(rows, row)
+                push!(cols, col + offset)
+            end
+            push!(rows, row)
+            push!(cols, i + npoints - offset)
+        end
+    end
+    jac_prototype = sparse(rows, cols, zeros(Float64, length(rows)), 2npoints, 2npoints)
+    function brusselator_2d_jacobian(J, ud, p, t)
+        A, _, alpha, dx = p
+        diffusion = alpha / dx^2
+        @inbounds for (i, neighbors) in enumerate(stencil)
+            j = i + npoints
+            uv2 = 2 * ud[i] * ud[j]
+            uu = ud[i]^2
+            J[i, i] = uv2 - (A + 1) - 4diffusion
+            J[i, j] = uu
+            J[j, i] = A - uv2
+            J[j, j] = -uu - 4diffusion
+            for k in neighbors
+                J[i, k] = diffusion
+                J[j, k + npoints] = diffusion
+            end
+        end
+        return nothing
+    end
+
     function init_brusselator_2d(xyd)
         n = length(xyd)
         ud = zeros(n, n, 2)
@@ -44,7 +85,8 @@ function brusselator_2d_reference_problem()
         return ud
     end
     u0_manual = init_brusselator_2d(xyd_brusselator)
-    prob = ODEProblem(brusselator_2d_loop, u0_manual, (0.0, 11.5), p)
+    f = ODEFunction(brusselator_2d_loop; jac = brusselator_2d_jacobian, jac_prototype)
+    prob = ODEProblem(f, u0_manual, (0.0, 11.5), p)
     return prob, xyd_brusselator
 end
 
@@ -90,8 +132,6 @@ function brusselator_2d()
     @parameters x y t
     @variables u(..) v(..)
     Dt = Differential(t)
-    Dx = Differential(x)
-    Dy = Differential(y)
     Dxx = Differential(x)^2
     Dyy = Differential(y)^2
 
@@ -131,7 +171,8 @@ function brusselator_2d()
     prob, xyd_brusselator = brusselator_2d_reference_problem()
     N = length(xyd_brusselator)
 
-    msol = solve(prob, TRBDF2(), saveat = 0.01) # 2.771 s (5452 allocations: 65.73 MiB)
+    # Tight enough that the values do not depend on the solver's internal choices.
+    msol = solve(prob, KenCarp4(), reltol = 1.0e-9, abstol = 1.0e-11, saveat = 0.01)
 
     # Create Interpolation for reference solution
     u_ref = zeros(N, N, length(msol.t))

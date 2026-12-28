@@ -1,11 +1,12 @@
 module PDESystemLibrary
 using CommonSolve: solve
 using Interpolations: Gridded, Linear, Periodic, Throw, extrapolate, interpolate
-using IntervalSets: (..), Interval
+using IntervalSets: Interval
 using ModelingToolkitBase: @named, @parameters, PDESystem
-using OrdinaryDiffEqSDIRK: TRBDF2
+using OrdinaryDiffEqSDIRK: KenCarp4
 import RuntimeGeneratedFunctions
-using SciMLBase: ODEProblem
+using SciMLBase: ODEFunction, ODEProblem
+using SparseArrays: sparse
 using Symbolics: @variables, Differential, arguments, build_function, unwrap
 
 RuntimeGeneratedFunctions.init(@__MODULE__)
@@ -24,6 +25,7 @@ end
 
 include("../lib/burgers.jl")
 include("../lib/linear_diffusion.jl")
+include("../lib/heat_3d.jl")
 include("../lib/linear_convection.jl")
 include("../lib/nonlinear_diffusion.jl")
 include("../lib/advection_dominated.jl")
