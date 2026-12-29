@@ -11,7 +11,9 @@ The equation is given by:
 \\frac{\\partial u}{\\partial t} = D \\frac{\\partial^2 u}{\\partial x^2}
 ```
 """
-function heat_1d1()
+heat_1d1() = _heat_1d1_system(:heat_1d1, 1.0)
+
+function _heat_1d1_system(name, t_end, extra_tags...)
     @parameters x t D
     @variables u(..)
 
@@ -25,22 +27,27 @@ function heat_1d1()
     ]
 
     domains = [
-        t ∈ Interval(0.0, 1.0),
+        t ∈ Interval(0.0, t_end),
         x ∈ Interval(0.0, 1.0),
     ]
 
     analytic = [u(t, x) ~ exp(-4pi^2 * D * t) * sin(2pi * x)]
 
-    tags = ["1D", "Dirichlet", "Linear", "Diffusion", "Heat"]
+    tags = ["1D", "Dirichlet", "Linear", "Diffusion", "Heat", extra_tags...]
 
-    @named heat_1d1 = PDESystem(
+    return PDESystem(
         eqs, bcs, domains, [t, x], [u(t, x)], [D => 1.0],
-        analytic = analytic, analytic_func = analytic_funcs(analytic, [D => 1.0]), metadata = tags, eval_module = @__MODULE__
+        analytic = analytic, analytic_func = analytic_funcs(analytic, [D => 1.0]), metadata = tags, eval_module = @__MODULE__, name = name
     )
-
-    return heat_1d1
 end
+
 push!(all_systems, heat_1d1())
+
+"""
+Variant of `heat_1d1` on `t ∈ [0, 0.05]` with about 14% of the initial amplitude
+at the final time for solver accuracy comparisons.
+"""
+heat_1d1_short() = _heat_1d1_system(:heat_1d1_short, 0.05, "ShortTime")
 
 """
 # The Heat Equation in 1D with Neumann Boundary Conditions.

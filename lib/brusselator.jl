@@ -124,6 +124,8 @@ v(x, y, 0) = 27(x (1 - x))^{\\frac{3}{2}}
 ```
 
 The boundary conditions are periodic in both ``x`` and ``y``.
+
+`analytic_func` interpolates a 32×32 finite-difference solution (`NumericalReference`).
 """
 function brusselator_2d()
     @parameters x y t
@@ -181,20 +183,20 @@ function brusselator_2d()
 
     nodes = (xyd_brusselator, xyd_brusselator, msol.t)
 
-    u_itp = interpolate(nodes, u_ref, Gridded(Linear()))
-    v_itp = interpolate(nodes, v_ref, Gridded(Linear()))
-
-    # periodic extrapolation
-
-    u_extp = extrapolate(u_itp, Periodic())
-    v_extp = extrapolate(v_itp, Periodic())
+    # periodic in space only: wrapping in time would return the initial state at t_max
+    extrapolation_bc = (Periodic(), Periodic(), Throw())
+    u_extp = linear_interpolation(nodes, u_ref; extrapolation_bc = extrapolation_bc)
+    v_extp = linear_interpolation(nodes, v_ref; extrapolation_bc = extrapolation_bc)
 
     u_func = (ps, x, y, t) -> u_extp(x, y, t)
     v_func = (ps, x, y, t) -> v_extp(x, y, t)
 
     analytic_func = [u(x, y, t) => u_func, v(x, y, t) => v_func]
 
-    tags = ["2D", "Brusselator", "Periodic", "Nonlinear", "Reaction", "Diffusion"]
+    tags = [
+        "2D", "Brusselator", "Periodic", "Nonlinear", "Reaction", "Diffusion",
+        "NumericalReference",
+    ]
 
     @named bruss = PDESystem(
         eq, bcs, domains, [x, y, t], [u(x, y, t), v(x, y, t)],
