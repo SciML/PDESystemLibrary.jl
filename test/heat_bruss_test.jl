@@ -3,8 +3,6 @@ using Symbolics: Num, build_function
 using DomainSets: supremum
 using Test
 
-heat_system(tags; kwargs...) = only(get_pdesys_with_tags(tags; kwargs...))
-
 # Checks the default diffusivity and the stored analytic callback against exp(-4π² t) sin(2π x).
 function check_heat_solution(system, t_end)
     t, _ = getfield(system, :ivs)
@@ -26,13 +24,13 @@ function check_heat_solution(system, t_end)
 end
 
 @testset "heat_1d1 keeps its original interval and exact solution" begin
-    system = heat_system(["Heat", "Dirichlet", "1D"]; without = ["ShortTime"])
+    system = only(get_pdesys_with_tags(["Heat", "Dirichlet", "1D"]))
     @test system.name == :heat_1d1
     check_heat_solution(system, 1.0)
 end
 
 @testset "heat_1d1_short solution is not negligible at the final time" begin
-    system = heat_system(["Heat", "ShortTime"])
+    system = PDESystemLibrary.heat_1d1_short()
     @test system.name == :heat_1d1_short
     callback, D_value = check_heat_solution(system, 0.05)
     @test maximum(abs, [callback([D_value], 0.05, xi) for xi in range(0, 1, length = 101)]) > 1.0e-3
@@ -46,7 +44,7 @@ end
 
 @testset "heat_1d1 and heat_1d1_short do not share tag vectors" begin
     long = only(filter(s -> s.name == :heat_1d1, get_pdesys_with_tags(String[])))
-    short = only(filter(s -> s.name == :heat_1d1_short, get_pdesys_with_tags(String[])))
+    short = PDESystemLibrary.heat_1d1_short()
     @test long.metadata !== short.metadata
     @test "ShortTime" ∉ long.metadata
     @test "ShortTime" ∈ short.metadata

@@ -48,7 +48,6 @@ Variant of `heat_1d1` on `t ∈ [0, 0.05]` with about 14% of the initial amplitu
 at the final time for solver accuracy comparisons.
 """
 heat_1d1_short() = _heat_1d1_system(:heat_1d1_short, 0.05, "ShortTime")
-push!(all_systems, heat_1d1_short())
 
 """
 # The Heat Equation in 1D with Neumann Boundary Conditions.
