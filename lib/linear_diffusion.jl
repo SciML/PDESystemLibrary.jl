@@ -1,4 +1,19 @@
-function _heat_1d1_system(name, t_end, extra_tags)
+"""
+# The Heat Equation in 1D with Dirichlet Boundary Conditions.
+
+1D heat equation with Dirichlet boundary conditions.
+This models the temperature of a rod over time, where the ends are held at a constant temperature.
+
+It is initialized with a sinusoidal profile.
+The equation is given by:
+
+```math
+\\frac{\\partial u}{\\partial t} = D \\frac{\\partial^2 u}{\\partial x^2}
+```
+"""
+heat_1d1() = _heat_1d1_system(:heat_1d1, 1.0)
+
+function _heat_1d1_system(name, t_end, extra_tags...)
     @parameters x t D
     @variables u(..)
 
@@ -26,36 +41,13 @@ function _heat_1d1_system(name, t_end, extra_tags)
     )
 end
 
-"""
-# The Heat Equation in 1D with Dirichlet Boundary Conditions.
-
-1D heat equation with Dirichlet boundary conditions.
-This models the temperature of a rod over time, where the ends are held at a constant temperature.
-
-It is initialized with a sinusoidal profile.
-The equation is given by:
-
-```math
-\\frac{\\partial u}{\\partial t} = D \\frac{\\partial^2 u}{\\partial x^2}
-```
-"""
-function heat_1d1()
-    return _heat_1d1_system(:heat_1d1, 1.0, String[])
-end
 push!(all_systems, heat_1d1())
 
 """
-# The Heat Equation in 1D with Dirichlet Boundary Conditions, Short Time Span.
-
-The same problem as `heat_1d1` (same PDE, boundary conditions, initial condition, `D = 1` and
-analytic solution), but on `t ∈ [0, 0.05]` instead of `[0, 1]`.
-The solution decays like ``e^{-4\\pi^2 D t}``, which is about ``7 \\times 10^{-18}`` at `t = 1`, so `heat_1d1`
-cannot discriminate between solvers at its final time. Here the solution at the final time is about
-0.14 of the initial amplitude, which makes it usable as an accuracy benchmark.
+Variant of `heat_1d1` on `t ∈ [0, 0.05]` with about 14% of the initial amplitude
+at the final time for solver accuracy comparisons.
 """
-function heat_1d1_short()
-    return _heat_1d1_system(:heat_1d1_short, 0.05, ["ShortTime"])
-end
+heat_1d1_short() = _heat_1d1_system(:heat_1d1_short, 0.05, "ShortTime")
 push!(all_systems, heat_1d1_short())
 
 """

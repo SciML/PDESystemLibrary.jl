@@ -1,6 +1,6 @@
 module PDESystemLibrary
 using CommonSolve: solve
-using Interpolations: Gridded, Linear, Periodic, Throw, extrapolate, interpolate
+using Interpolations: Periodic, Throw, linear_interpolation
 using IntervalSets: Interval
 using ModelingToolkitBase: @named, @parameters, PDESystem
 using OrdinaryDiffEqSDIRK: KenCarp4

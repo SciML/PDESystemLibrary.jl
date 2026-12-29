@@ -125,8 +125,7 @@ v(x, y, 0) = 27(x (1 - x))^{\\frac{3}{2}}
 
 The boundary conditions are periodic in both ``x`` and ``y``.
 
-There is no closed-form solution. `analytic_func` is a 32x32 finite-difference reference
-solution (interpolated), not an exact one, so the system is tagged `NumericalReference`.
+`analytic_func` interpolates a 32×32 finite-difference solution (`NumericalReference`).
 """
 function brusselator_2d()
     @parameters x y t
@@ -184,13 +183,10 @@ function brusselator_2d()
 
     nodes = (xyd_brusselator, xyd_brusselator, msol.t)
 
-    u_itp = interpolate(nodes, u_ref, Gridded(Linear()))
-    v_itp = interpolate(nodes, v_ref, Gridded(Linear()))
-
     # periodic in space only: wrapping in time would return the initial state at t_max
-
-    u_extp = extrapolate(u_itp, (Periodic(), Periodic(), Throw()))
-    v_extp = extrapolate(v_itp, (Periodic(), Periodic(), Throw()))
+    extrapolation_bc = (Periodic(), Periodic(), Throw())
+    u_extp = linear_interpolation(nodes, u_ref; extrapolation_bc = extrapolation_bc)
+    v_extp = linear_interpolation(nodes, v_ref; extrapolation_bc = extrapolation_bc)
 
     u_func = (ps, x, y, t) -> u_extp(x, y, t)
     v_func = (ps, x, y, t) -> v_extp(x, y, t)
