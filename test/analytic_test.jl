@@ -20,3 +20,10 @@ end
         end
     end
 end
+
+@testset "analytic_func callbacks are plain Functions" begin
+    system = only(filter(system -> system.name == :funcconv5, PDESystemLibrary.all_systems))
+    analytic = only(values(system.analytic_func))
+    @test analytic isa Function
+    @test only(Function[analytic])([0.5], 0.2, 0.3) == analytic([0.5], 0.2, 0.3)
+end
